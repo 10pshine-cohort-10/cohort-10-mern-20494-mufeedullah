@@ -5,6 +5,7 @@ Full-stack Notes application built as part of the 10Pearls Shine Program, Cohort
 ## Tech Stack
 
 - Backend: Node.js, Express, TypeScript, Pino (logging)
+- Authentication: bcrypt (password hashing), JSON Web Tokens
 - Database: MySQL (mysql2)
 - Frontend: React.js (coming soon)
 - Testing: Mocha/Chai (backend), Jest (frontend) (coming soon)
@@ -23,7 +24,7 @@ cd backend
 cp .env.example .env
 ```
 
-Open `.env` and set your MySQL values (`DB_USER`, `DB_PASSWORD`, etc.). Never commit the `.env` file.
+Open `.env` and set your MySQL values (`DB_USER`, `DB_PASSWORD`, etc.). Also set `JWT_SECRET` to a long random string (and optionally `JWT_EXPIRES_IN`, default `1d`). Never commit the `.env` file.
 
 ### 3. Install and run
 
@@ -36,13 +37,21 @@ The server runs on `http://localhost:5000`.
 
 Health check: `GET /health` returns `{"status":"ok"}`
 
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/health` | Health check |
+| POST | `/auth/signup` | Register a user (`name`, `email`, `password`) |
+| POST | `/auth/login` | Log in (`email`, `password`), returns a JWT token and the user |
+
 ## Project Status
 
 - [x] Backend setup (Express, TypeScript, Pino)
 - [x] Database schema (MySQL: users, notes)
-- [ ] Authentication
+- [x] Authentication (signup, login with JWT)
 - [ ] Notes CRUD APIs
 - [ ] Global error handling
 - [ ] Unit tests
 - [ ] React frontend
-- [ ] SonarQube 
+- [ ] SonarQube

@@ -1,6 +1,8 @@
 import express, { Request, Response } from 'express';
 import pinoHttp from 'pino-http';
 import { logger } from './config/logger';
+import authRoutes from './routes/authRoutes';
+import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
 
@@ -11,4 +13,8 @@ app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json({ status: 'ok' });
 });
 
-export default app;
+app.use('/auth', authRoutes);
+
+app.use(errorHandler);
+
+export default app; 
