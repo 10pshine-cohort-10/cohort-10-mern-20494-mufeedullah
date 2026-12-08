@@ -26,6 +26,8 @@ cp .env.example .env
 
 Open `.env` and set your MySQL values (`DB_USER`, `DB_PASSWORD`, etc.). Also set `JWT_SECRET` to a long random string (and optionally `JWT_EXPIRES_IN`, default `1d`). Never commit the `.env` file.
 
+If MySQL reports `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` on your local machine, set `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` in `.env`.
+
 ### 3. Install and run
 
 ```bash
@@ -44,14 +46,19 @@ Health check: `GET /health` returns `{"status":"ok"}`
 | GET | `/health` | Health check |
 | POST | `/auth/signup` | Register a user (`name`, `email`, `password`) |
 | POST | `/auth/login` | Log in (`email`, `password`), returns a JWT token and the user |
+| POST | `/notes` | Create a note (requires `Authorization: Bearer <token>`) |
+| GET | `/notes` | List the logged-in user's notes |
+| GET | `/notes/:id` | Get one note |
+| PUT | `/notes/:id` | Update a note |
+| DELETE | `/notes/:id` | Delete a note |
 
 ## Project Status
 
 - [x] Backend setup (Express, TypeScript, Pino)
 - [x] Database schema (MySQL: users, notes)
 - [x] Authentication (signup, login with JWT)
-- [ ] Notes CRUD APIs
+- [x] Notes CRUD APIs
 - [ ] Global error handling
 - [ ] Unit tests
 - [ ] React frontend
-- [ ] SonarQube
+- [ ] SonarQube 

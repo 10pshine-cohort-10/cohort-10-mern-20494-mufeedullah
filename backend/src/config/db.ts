@@ -6,6 +6,7 @@ export const pool = mysql.createPool({
   user: process.env.DB_USER ?? 'root',
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME ?? 'notes_app',
+  allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   waitForConnections: true,
   connectionLimit: 10,
 });
@@ -13,4 +14,4 @@ export const pool = mysql.createPool({
 export async function checkDbConnection(): Promise<void> {
   const connection = await pool.getConnection();
   connection.release();
-} 
+}

@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import pinoHttp from 'pino-http';
 import { logger } from './config/logger';
 import authRoutes from './routes/authRoutes';
+import noteRoutes from './routes/noteRoutes';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
@@ -14,6 +15,7 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/notes', noteRoutes);
 
 app.use(errorHandler);
 
