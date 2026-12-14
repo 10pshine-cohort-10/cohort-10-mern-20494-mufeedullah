@@ -39,7 +39,7 @@ export async function createNote(req: Request, res: Response, next: NextFunction
     const userId = res.locals.userId as number;
     const { title, content } = req.body ?? {};
     const note = await noteService.createNote(userId, readTitle(title), readContent(content));
-    logger.info({ userId, noteId: note.id }, 'Note created');
+    logger.info({ action: 'note.create', userId, noteId: note.id }, 'Note created');
     res.status(201).json({ note });
   } catch (error) {
     next(error);
@@ -74,7 +74,7 @@ export async function updateNote(req: Request, res: Response, next: NextFunction
       readTitle(title),
       readContent(content),
     );
-    logger.info({ userId, noteId: note.id }, 'Note updated');
+    logger.info({ action: 'note.update', userId, noteId: note.id }, 'Note updated');
     res.status(200).json({ note });
   } catch (error) {
     next(error);
@@ -86,9 +86,9 @@ export async function deleteNote(req: Request, res: Response, next: NextFunction
     const userId = res.locals.userId as number;
     const id = readId(req.params.id);
     await noteService.deleteNote(id, userId);
-    logger.info({ userId, noteId: id }, 'Note deleted');
+    logger.info({ action: 'note.delete', userId, noteId: id }, 'Note deleted');
     res.status(200).json({ message: 'Note deleted' });
   } catch (error) {
     next(error);
-  }
+  } 
 } 

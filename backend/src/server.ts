@@ -5,6 +5,16 @@ import { checkDbConnection } from './config/db';
 
 const PORT = Number(process.env.PORT) || 5000;
 
+process.on('unhandledRejection', (reason) => {
+  logger.fatal({ err: reason }, 'Unhandled promise rejection');
+  process.exit(1);
+});
+
+process.on('uncaughtException', (error) => {
+  logger.fatal({ err: error }, 'Uncaught exception');
+  process.exit(1);
+});
+
 async function start(): Promise<void> {
   try {
     await checkDbConnection();
