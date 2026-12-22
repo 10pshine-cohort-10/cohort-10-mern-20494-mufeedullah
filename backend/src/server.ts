@@ -20,7 +20,11 @@ async function start(): Promise<void> {
     await checkDbConnection();
     logger.info('Database connected');
 
-    app.listen(PORT, () => {
+    app.listen(PORT, (error?: Error) => {
+      if (error) {
+        logger.error({ err: error }, 'Failed to start server');
+        process.exit(1);
+      }
       logger.info(`Server running on port ${PORT}`);
     });
   } catch (error) {

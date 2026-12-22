@@ -4,26 +4,37 @@ import { AppError } from '../utils/AppError';
 import { logger } from '../config/logger';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 255;
 const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_LENGTH = 72; // bcrypt ki hadd
+const MAX_PASSWORD_BYTES = 72; // bcrypt sirf pehle 72 bytes use karta hai
+
+function readName(value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new AppError('Name is required', 400);
+  }
+  const name = value.trim();
+  if (name.length > MAX_NAME_LENGTH) {
+    throw new AppError(`Name must be at most ${MAX_NAME_LENGTH} characters`, 400);
+  }
+  return name;
+}
 
 function readEmail(value: unknown): string {
-  if (typeof value !== 'string' || !EMAIL_REGEX.test(value.trim())) {
+  const email = typeof value === 'string' ? value.trim() : '';
+  if (!EMAIL_REGEX.test(email) || email.length > MAX_EMAIL_LENGTH) {
     throw new AppError('A valid email is required', 400);
   }
-  return value.trim().toLowerCase();
+  return email.toLowerCase();
 }
 
 function readPassword(value: unknown): string {
   if (
     typeof value !== 'string' ||
     value.length < MIN_PASSWORD_LENGTH ||
-    value.length > MAX_PASSWORD_LENGTH
+    Buffer.byteLength(value, 'utf8') > MAX_PASSWORD_BYTES
   ) {
-    throw new AppError(
-      `Password must be between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH} characters`,
-      400,
-    );
+    throw new AppError('Password must be between 8 and 72 characters', 400);
   }
   return value;
 }
@@ -31,12 +42,8 @@ function readPassword(value: unknown): string {
 export async function signup(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const { name, email, password } = req.body ?? {};
-    if (typeof name !== 'string' || name.trim() === '') {
-      throw new AppError('Name is required', 400);
-    }
-
     const user = await authService.signup(
-      name.trim(),
+      readName(name),
       readEmail(email),
       readPassword(password),
     );

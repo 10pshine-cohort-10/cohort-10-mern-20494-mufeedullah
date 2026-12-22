@@ -6,7 +6,9 @@ import type { Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { ApiError, createNote, getNote, updateNote } from '../api/client'
 
-function Toolbar({ editor }: { editor: Editor }) {
+type LoadState = 'loading' | 'ready' | 'failed'
+
+function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   const state = useEditorState({
     editor,
     selector: (ctx) => ({
@@ -24,6 +26,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <button
         type="button"
         onClick={onClick}
+        disabled={disabled}
         aria-pressed={active}
         style={{ fontWeight: active ? 'bold' : 'normal' }}
       >
@@ -53,36 +56,63 @@ export default function NoteEditorPage() {
 
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(noteId !== null)
+  const [loadState, setLoadState] = useState<LoadState>(noteId === null ? 'ready' : 'loading')
+  const [reloadKey, setReloadKey] = useState(0)
   const [saving, setSaving] = useState(false)
 
   const editor = useEditor({
     extensions: [StarterKit],
     content: '',
+    editable: noteId === null,
+    editorProps: {
+      attributes: { 'aria-labelledby': 'note-content-label' },
+    },
   })
 
   useEffect(() => {
     if (noteId === null || !editor) {
       return
     }
+
+    let ignore = false
+    editor.setEditable(false)
+
     getNote(noteId)
       .then((note) => {
+        if (ignore) {
+          return
+        }
         setTitle(note.title)
         editor.commands.setContent(note.content ?? '')
+        editor.setEditable(true)
+        setLoadState('ready')
       })
       .catch((err) => {
+        if (ignore) {
+          return
+        }
         if (err instanceof ApiError && err.status === 401) {
           navigate('/login')
           return
         }
         setError(err instanceof ApiError ? err.message : 'Could not load the note')
+        setLoadState('failed')
       })
-      .finally(() => setLoading(false))
-  }, [noteId, editor, navigate])
+
+    return () => {
+      ignore = true
+    }
+  }, [noteId, editor, navigate, reloadKey])
+
+  function handleRetry() {
+    setError('')
+    setLoadState('loading')
+    setReloadKey((current) => current + 1)
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!editor) {
+    if (!editor || loadState !== 'ready') {
       return
     }
     setError('')
@@ -112,12 +142,14 @@ export default function NoteEditorPage() {
     }
   }
 
+  const ready = loadState === 'ready'
+
   return (
     <main className="editor-page">
       <h1>{noteId === null ? 'New note' : 'Edit note'}</h1>
 
       {error && <p className="form-error" role="alert">{error}</p>}
-      {loading && <p>Loading note...</p>}
+      {loadState === 'loading' && <p>Loading note...</p>}
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="title">Title</label>
@@ -127,17 +159,22 @@ export default function NoteEditorPage() {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           maxLength={255}
-          disabled={loading}
+          disabled={!ready}
         />
 
-        <label>Content</label>
-        {editor && <Toolbar editor={editor} />}
+        <label id="note-content-label">Content</label>
+        {editor && <Toolbar editor={editor} disabled={!ready} />}
         <EditorContent editor={editor} className="editor-content" />
 
         <div className="editor-actions">
-          <button type="submit" disabled={saving || loading}>
+          <button type="submit" disabled={saving || !ready}>
             {saving ? 'Saving...' : 'Save'}
           </button>
+          {loadState === 'failed' && (
+            <button type="button" onClick={handleRetry}>
+              Retry
+            </button>
+          )}
           <button type="button" onClick={() => navigate('/dashboard')}>
             Cancel
           </button>

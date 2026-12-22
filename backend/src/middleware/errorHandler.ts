@@ -29,6 +29,9 @@ function toErrorResponse(err: unknown): ErrorResponse {
   if (type === 'entity.too.large') {
     return { status: 413, message: 'Request body is too large' };
   }
+  if (type === 'charset.unsupported' || type === 'encoding.unsupported') {
+    return { status: 415, message: 'Unsupported content type or encoding' };
+  }
   if (code === 'ER_DUP_ENTRY') {
     return { status: 409, message: 'Resource already exists' };
   }

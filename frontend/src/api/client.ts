@@ -13,12 +13,32 @@ export class ApiError extends Error {
   }
 }
 
+function readItem(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function restoreItem(key: string, value: string | null): void {
+  try {
+    if (value === null) {
+      localStorage.removeItem(key)
+    } else {
+      localStorage.setItem(key, value)
+    }
+  } catch {
+    // storage is unavailable, nothing more we can do
+  }
+}
+
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
+  return readItem(TOKEN_KEY)
 }
 
 export function getStoredUser(): User | null {
-  const raw = localStorage.getItem(USER_KEY)
+  const raw = readItem(USER_KEY)
   if (!raw) {
     return null
   }
@@ -30,13 +50,25 @@ export function getStoredUser(): User | null {
 }
 
 function saveSession(result: AuthResult): void {
-  localStorage.setItem(TOKEN_KEY, result.token)
-  localStorage.setItem(USER_KEY, JSON.stringify(result.user))
+  const previousToken = readItem(TOKEN_KEY)
+  const previousUser = readItem(USER_KEY)
+  try {
+    localStorage.setItem(TOKEN_KEY, result.token)
+    localStorage.setItem(USER_KEY, JSON.stringify(result.user))
+  } catch {
+    restoreItem(TOKEN_KEY, previousToken)
+    restoreItem(USER_KEY, previousUser)
+    throw new ApiError('Could not save your session. Please check your browser storage settings.', 0)
+  }
 }
 
 export function clearSession(): void {
-  localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(USER_KEY)
+  try {
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
+  } catch {
+    // storage is unavailable, so there is nothing stored to clear
+  }
 }
 
 interface RequestOptions {
@@ -68,7 +100,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const data: unknown = await response.json().catch(() => null)
 
   if (!response.ok) {
-    if (response.status === 401 && token) {
+    if (response.status === 401 && token && getToken() === token) {
       clearSession()
     }
     const message =

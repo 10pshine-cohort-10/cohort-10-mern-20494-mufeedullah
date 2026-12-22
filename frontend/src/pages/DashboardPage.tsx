@@ -20,29 +20,59 @@ export default function DashboardPage() {
   const [notes, setNotes] = useState<Note[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [deletingIds, setDeletingIds] = useState<number[]>([])
 
   useEffect(() => {
+    let ignore = false
+
     listNotes()
-      .then((data) => setNotes(data))
+      .then((data) => {
+        if (!ignore) {
+          setNotes(data)
+        }
+      })
       .catch((err) => {
+        if (ignore) {
+          return
+        }
         if (err instanceof ApiError && err.status === 401) {
           navigate('/login')
           return
         }
         setError(err instanceof ApiError ? err.message : 'Something went wrong')
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (!ignore) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      ignore = true
+    }
   }, [navigate])
 
   async function handleDelete(note: Note) {
+    if (deletingIds.includes(note.id)) {
+      return
+    }
     if (!window.confirm(`Delete "${note.title}"?`)) {
       return
     }
+
+    setError('')
+    setDeletingIds((current) => [...current, note.id])
     try {
       await deleteNote(note.id)
       setNotes((current) => current.filter((item) => item.id !== note.id))
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        navigate('/login')
+        return
+      }
       setError(err instanceof ApiError ? err.message : 'Could not delete the note')
+    } finally {
+      setDeletingIds((current) => current.filter((id) => id !== note.id))
     }
   }
 
@@ -74,8 +104,12 @@ export default function DashboardPage() {
               <button type="button" onClick={() => navigate(`/notes/${note.id}`)}>
                 Edit
               </button>
-              <button type="button" onClick={() => handleDelete(note)}>
-                Delete
+              <button
+                type="button"
+                onClick={() => handleDelete(note)}
+                disabled={deletingIds.includes(note.id)}
+              >
+                {deletingIds.includes(note.id) ? 'Deleting...' : 'Delete'}
               </button>
             </div>
           </li>
