@@ -10,8 +10,8 @@ const app = express();
 
 app.disable('x-powered-by');
 
-app.use(express.json());
 app.use(pinoHttp({ logger }));
+app.use(express.json());
 
 app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json({ status: 'ok' });
@@ -23,4 +23,4 @@ app.use('/notes', noteRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-export default app; 
+export default app;
