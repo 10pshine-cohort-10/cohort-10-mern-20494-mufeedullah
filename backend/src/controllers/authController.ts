@@ -3,7 +3,7 @@ import * as authService from '../services/authService';
 import { AppError } from '../utils/AppError';
 import { logger } from '../config/logger';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 255;
 const MIN_PASSWORD_LENGTH = 8;
@@ -22,7 +22,7 @@ function readName(value: unknown): string {
 
 function readEmail(value: unknown): string {
   const email = typeof value === 'string' ? value.trim() : '';
-  if (!EMAIL_REGEX.test(email) || email.length > MAX_EMAIL_LENGTH) {
+  if (email.length > MAX_EMAIL_LENGTH || !EMAIL_REGEX.test(email)) {
     throw new AppError('A valid email is required', 400);
   }
   return email.toLowerCase();

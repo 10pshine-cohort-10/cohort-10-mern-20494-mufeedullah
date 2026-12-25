@@ -67,7 +67,8 @@ a:hover {
   text-decoration: underline;
 }
 
-label {
+label,
+.field-label {
   display: block;
   margin: 1rem 0 0.35rem;
   font-weight: 600;

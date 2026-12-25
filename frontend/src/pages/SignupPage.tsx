@@ -26,7 +26,7 @@ export default function SignupPage() {
     setLoading(true)
     try {
       await signup(name.trim(), email.trim(), password)
-      navigate('/login')
+      void navigate('/login')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong')
     } finally {

@@ -7,7 +7,7 @@ export default function ProfilePage() {
 
   function handleLogout() {
     logout()
-    navigate('/login')
+    void navigate('/login')
   }
 
   return (
