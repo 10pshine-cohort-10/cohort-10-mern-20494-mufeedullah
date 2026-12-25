@@ -5,12 +5,16 @@ import type { Note } from '../types'
 
 const PREVIEW_LENGTH = 120
 
-function toPreview(html: string | null): string {
+function toText(html: string | null): string {
   if (!html) {
     return ''
   }
   const doc = new DOMParser().parseFromString(html, 'text/html')
-  const text = doc.body.textContent?.trim() ?? ''
+  return doc.body.textContent?.trim() ?? ''
+}
+
+function toPreview(html: string | null): string {
+  const text = toText(html)
   return text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}...` : text
 }
 
@@ -21,6 +25,14 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [deletingIds, setDeletingIds] = useState<number[]>([])
+  const [query, setQuery] = useState('')
+
+  const search = query.trim().toLowerCase()
+  const visibleNotes = notes.filter(
+    (note) =>
+      note.title.toLowerCase().includes(search) ||
+      toText(note.content).toLowerCase().includes(search),
+  )
 
   useEffect(() => {
     let ignore = false
@@ -94,8 +106,20 @@ export default function DashboardPage() {
         <p>No notes yet. Click "New note" to create your first one.</p>
       )}
 
+      {notes.length > 0 && (
+        <input
+          type="search"
+          className="note-search"
+          aria-label="Search notes"
+          placeholder="Search notes..."
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      )}
+      {notes.length > 0 && visibleNotes.length === 0 && <p>No notes match your search.</p>}
+
       <ul className="note-list">
-        {notes.map((note) => (
+        {visibleNotes.map((note) => (
           <li key={note.id} className="note-card">
             <h2>{note.title}</h2>
             <p>{toPreview(note.content)}</p>
@@ -117,4 +141,4 @@ export default function DashboardPage() {
       </ul>
     </main>
   )
-}  
+}
