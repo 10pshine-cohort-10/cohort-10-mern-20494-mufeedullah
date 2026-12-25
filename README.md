@@ -1,64 +1,101 @@
 # Notes App
 
-Full-stack Notes application built as part of the 10Pearls Shine Program, Cohort 10 (MERN assignment for Mufeedullah Rind).
+Full-stack Notes application built for the 10Pearls Shine Program, Cohort 10 (MERN assignment, Mufeedullah Rind). Users can sign up, log in and manage their own private notes with a rich text editor.
+
+## Features
+
+- Signup, login and logout (JWT authentication, bcrypt password hashing)
+- Create, edit and delete notes; each user sees only their own
+- Rich text editor (TipTap)
+- Dashboard, note editor and profile screens
+- HTTP request and error logging with Pino
+- Global exception handling
 
 ## Tech Stack
 
-- Backend: Node.js, Express, TypeScript, Pino (logging)
-- Authentication: bcrypt (password hashing), JSON Web Tokens
-- Database: MySQL (mysql2)
-- Frontend: React.js (coming soon)
-- Testing: Mocha/Chai (backend), Jest (frontend) (coming soon)
-- Code quality: SonarQube (coming soon)
+- Backend: Node.js, Express, TypeScript, MySQL (mysql2), Pino
+- Frontend: React, TypeScript, Vite, React Router, TipTap
+- Testing: Mocha, Chai, Sinon, Supertest (backend); Jest, Testing Library (frontend)
+- Code quality: SonarQube Cloud
 
-## Getting Started (Backend)
+## Project Structure
 
-### 1. Create the database
+```
+backend/
+  sql/schema.sql   database schema
+  src/             routes, controllers, services, repositories, middleware
+  test/            backend tests
+frontend/
+  src/             pages, components, API client
+  tests/           frontend tests
+```
 
-Make sure MySQL Server is running, then run the script `backend/sql/schema.sql` in MySQL (for example in MySQL Workbench). It creates the `notes_app` database with the `users` and `notes` tables.
+## Getting Started
 
-### 2. Configure environment variables
+### Prerequisites
+
+- Node.js 22.12 or newer
+- MySQL Server
+
+### 1. Database
+
+Run `backend/sql/schema.sql` in MySQL (for example in MySQL Workbench). It creates the `notes_app` database with the `users` and `notes` tables.
+
+### 2. Backend
 
 ```bash
 cd backend
 cp .env.example .env
-```
-
-Open `.env` and set your MySQL values (`DB_USER`, `DB_PASSWORD`, etc.). Also set `JWT_SECRET` to a long random string (and optionally `JWT_EXPIRES_IN`, default `1d`). Never commit the `.env` file.
-
-If MySQL reports `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` on your local machine, set `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` in `.env`.
-
-### 3. Install and run
-
-```bash
 npm install
 npm run dev
 ```
 
-The server runs on `http://localhost:5000`.
+Set `DB_USER`, `DB_PASSWORD` and a long random `JWT_SECRET` in `.env` before starting. Never commit this file. If MySQL reports `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED` locally, set `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`.
 
-Health check: `GET /health` returns `{"status":"ok"}`
+The API runs on `http://localhost:5000`.
+
+### 3. Frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Requests to `/api` are proxied to the backend.
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/health` | Health check |
-| POST | `/auth/signup` | Register a user (`name`, `email`, `password`) |
-| POST | `/auth/login` | Log in (`email`, `password`), returns a JWT token and the user |
-| POST | `/notes` | Create a note (requires `Authorization: Bearer <token>`) |
-| GET | `/notes` | List the logged-in user's notes |
+| POST | `/auth/signup` | Register (`name`, `email`, `password`) |
+| POST | `/auth/login` | Log in, returns a token and the user |
+| GET | `/notes` | List your notes |
+| POST | `/notes` | Create a note |
 | GET | `/notes/:id` | Get one note |
 | PUT | `/notes/:id` | Update a note |
 | DELETE | `/notes/:id` | Delete a note |
 
-## Project Status
+All `/notes` endpoints require `Authorization: Bearer <token>`.
 
-- [x] Backend setup (Express, TypeScript, Pino)
-- [x] Database schema (MySQL: users, notes)
-- [x] Authentication (signup, login with JWT)
-- [x] Notes CRUD APIs
-- [ ] Global error handling
-- [ ] Unit tests
-- [ ] React frontend
-- [ ] SonarQube 
+## Tests
+
+```bash
+cd backend
+npm test
+```
+
+```bash
+cd frontend
+npm test
+npm test -- --coverage
+```
+
+## Code Quality
+
+Analysis results: [SonarQube Cloud project](https://sonarcloud.io/project/overview?id=mrmufeedullah_cohort-10-mern-20494-mufeedullah)
+
+The scan is run manually with `npx @sonar/scan` from the project root, using the settings in `sonar-project.properties`.
