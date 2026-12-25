@@ -36,7 +36,7 @@ export default function DashboardPage() {
           return
         }
         if (err instanceof ApiError && err.status === 401) {
-          navigate('/login')
+          void navigate('/login')
           return
         }
         setError(err instanceof ApiError ? err.message : 'Something went wrong')
@@ -67,7 +67,7 @@ export default function DashboardPage() {
       setNotes((current) => current.filter((item) => item.id !== note.id))
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        navigate('/login')
+        void navigate('/login')
         return
       }
       setError(err instanceof ApiError ? err.message : 'Could not delete the note')
@@ -82,7 +82,7 @@ export default function DashboardPage() {
         <h1>My notes</h1>
         <div className="dashboard-actions">
           <Link to="/profile">{user?.name ?? 'Profile'}</Link>
-          <button type="button" onClick={() => navigate('/notes/new')}>
+          <button type="button" onClick={() => void navigate('/notes/new')}>
             New note
           </button>
         </div>
@@ -101,7 +101,7 @@ export default function DashboardPage() {
             <p>{toPreview(note.content)}</p>
             <small>Updated {new Date(note.updated_at).toLocaleString()}</small>
             <div className="note-card-actions">
-              <button type="button" onClick={() => navigate(`/notes/${note.id}`)}>
+              <button type="button" onClick={() => void navigate(`/notes/${note.id}`)}>
                 Edit
               </button>
               <button
@@ -117,4 +117,4 @@ export default function DashboardPage() {
       </ul>
     </main>
   )
-} 
+}  

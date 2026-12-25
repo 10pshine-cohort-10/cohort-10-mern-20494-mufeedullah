@@ -16,7 +16,7 @@ export default function LoginPage() {
     setLoading(true)
     try {
       await login(email.trim(), password)
-      navigate('/dashboard')
+      void navigate('/dashboard')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong')
     } finally {
@@ -60,5 +60,5 @@ export default function LoginPage() {
         </p>
       </form>
     </main>
-  )
+  ) 
 } 

@@ -92,7 +92,7 @@ export default function NoteEditorPage() {
           return
         }
         if (err instanceof ApiError && err.status === 401) {
-          navigate('/login')
+          void navigate('/login')
           return
         }
         setError(err instanceof ApiError ? err.message : 'Could not load the note')
@@ -130,10 +130,10 @@ export default function NoteEditorPage() {
       } else {
         await updateNote(noteId, input)
       }
-      navigate('/dashboard')
+      void navigate('/dashboard')
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        navigate('/login')
+        void navigate('/login')
         return
       }
       setError(err instanceof ApiError ? err.message : 'Could not save the note')
@@ -162,7 +162,7 @@ export default function NoteEditorPage() {
           disabled={!ready}
         />
 
-        <label id="note-content-label">Content</label>
+        <span id="note-content-label" className="field-label">Content</span>
         {editor && <Toolbar editor={editor} disabled={!ready} />}
         <EditorContent editor={editor} className="editor-content" />
 
@@ -175,11 +175,11 @@ export default function NoteEditorPage() {
               Retry
             </button>
           )}
-          <button type="button" onClick={() => navigate('/dashboard')}>
+          <button type="button" onClick={() => void navigate('/dashboard')}>
             Cancel
           </button>
         </div>
       </form>
     </main>
   )
-} 
+}
