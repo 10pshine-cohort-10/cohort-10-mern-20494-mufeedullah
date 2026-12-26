@@ -482,3 +482,14 @@ button[type='submit']:hover:not(:disabled),
   }
 }
  
+.notes-transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.notes-transfer label {
+  margin: 0;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, deleteNote, getStoredUser, listNotes } from '../api/client'
+import NotesTransfer from '../components/NotesTransfer'
 import type { Note } from '../types'
 
 const PREVIEW_LENGTH = 120
@@ -106,7 +107,12 @@ export default function DashboardPage() {
         <p>No notes yet. Click "New note" to create your first one.</p>
       )}
 
+     {!loading && (
+        <NotesTransfer notes={notes} onImported={(note) => setNotes((current) => [note, ...current])} />
+      )}
+      
       {notes.length > 0 && (
+        
         <input
           type="search"
           className="note-search"
