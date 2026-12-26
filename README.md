@@ -8,6 +8,8 @@ Full-stack Notes application built for the 10Pearls Shine Program, Cohort 10 (ME
 - Create, edit and delete notes; each user sees only their own
 - Rich text editor (TipTap)
 - Dashboard, note editor and profile screens
+- Search notes by title or content
+- Export notes to a JSON file and import them back
 - HTTP request and error logging with Pino
 - Global exception handling
 
