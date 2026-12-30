@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
@@ -49,10 +49,8 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   )
 }
 
-export default function NoteEditorPage() {
+function NoteEditor({ noteId }: { noteId: number | null }) {
   const navigate = useNavigate()
-  const { id } = useParams()
-  const noteId = id ? Number(id) : null
 
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
@@ -183,3 +181,11 @@ export default function NoteEditorPage() {
     </main>
   )
 }
+
+export default function NoteEditorPage() {
+  const { id } = useParams()
+  const noteId = id ? Number(id) : null
+
+  // The key makes React create a fresh editor and state for every note.
+  return <NoteEditor key={id ?? 'new'} noteId={noteId} />
+} 

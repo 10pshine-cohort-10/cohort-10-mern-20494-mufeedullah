@@ -3,7 +3,6 @@ export interface NoteData {
   content: string
 }
 
-const MAX_NOTES = 100
 const MAX_TITLE_LENGTH = 255
 
 export function toExportJson(notes: { title: string; content: string | null }[]): string {
@@ -29,8 +28,8 @@ export function parseNotesJson(text: string): NoteData[] {
   } catch {
     throw new Error('The file is not valid JSON')
   }
-  if (!Array.isArray(data) || data.length === 0 || data.length > MAX_NOTES) {
-    throw new Error('The file must contain 1 to 100 notes')
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error('The file must contain at least one note')
   }
   return data.map(toNote)
-}
+} 
